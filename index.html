@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Etherfall Online v3.1.0 — Ascend Beyond Mortality</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Philosopher:wght@400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- Login/Character Creation Screen -->
+<div id="loginScreen">
+  <div id="loginView">
+    <div class="login-logo">ETHERFALL</div>
+    <div class="login-tagline">ASCEND BEYOND MORTALITY</div>
+    <div class="login-box">
+      <input type="text" id="loginUsername" class="login-input" placeholder="Username" autocomplete="off">
+      <input type="password" id="loginPassword" class="login-input" placeholder="Password" autocomplete="off">
+      <button class="login-btn" onclick="attemptLogin()">ENTER REALM</button>
+      <button class="login-btn" style="background: var(--bg-secondary); margin-top: 12px;" onclick="showCharacterCreation()">CREATE ACCOUNT</button>
+      <div class="login-error" id="loginError">Invalid credentials</div>
+    </div>
+  </div>
+
+  <div id="characterCreation" style="display: none; width: 90%; max-width: 1200px;">
+    <div class="login-logo" style="font-size: 48px; margin-bottom: 8px;">CHARACTER CREATION</div>
+    <div class="login-tagline" style="margin-bottom: 32px;">Forge your legend</div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-bottom: 32px;">
+      <div class="login-box" style="padding: 24px;">
+        <h3 style="font-family: var(--font-display); font-size: 20px; margin-bottom: 16px; color: var(--accent);">Account Details</h3>
+        <input type="text" id="createUsername" class="login-input" placeholder="Choose username" autocomplete="off">
+        <input type="password" id="createPassword" class="login-input" placeholder="Choose password" autocomplete="off">
+      </div>
+
+      <div class="login-box" style="padding: 24px;">
+        <h3 style="font-family: var(--font-display); font-size: 20px; margin-bottom: 16px; color: var(--accent);">Race</h3>
+        <select id="raceSelect" class="login-input" onchange="updateCharPreview()">
+          <option value="human">👤 Human</option>
+          <option value="elf">🧝 Elf</option>
+          <option value="orc">🗿 Orc</option>
+          <option value="dwarf">🧔 Dwarf</option>
+          <option value="goblin">👺 Goblin</option>
+          <option value="demon">😈 Demon</option>
+        </select>
+        <div id="raceDesc" style="font-size: 12px; color: var(--text-dim); margin-top: 12px; line-height: 1.6;">
+          Versatile and balanced. +10% XP gain. Good all-around choice for beginners.
+        </div>
+      </div>
+
+      <div class="login-box" style="padding: 24px;">
+        <h3 style="font-family: var(--font-display); font-size: 20px; margin-bottom: 16px; color: var(--accent);">Class</h3>
+        <select id="classSelect" class="login-input" onchange="updateCharPreview()">
+          <option value="warrior">⚔️ Warrior</option>
+          <option value="tank">🛡️ Tank</option>
+          <option value="assassin">🗡️ Assassin</option>
+          <option value="mage">🧙 Mage</option>
+          <option value="healer">💚 Healer</option>
+          <option value="buffer">✨ Buffer</option>
+        </select>
+        <div id="classDesc" style="font-size: 12px; color: var(--text-dim); margin-top: 12px; line-height: 1.6;">
+          Balanced melee fighter with high damage and decent survivability.
+        </div>
+      </div>
+    </div>
+
+    <div class="login-box" style="padding: 32px; margin-bottom: 24px;">
+      <h3 style="font-family: var(--font-display); font-size: 24px; margin-bottom: 16px; color: var(--accent); text-align: center;">
+        <span id="previewIcon">👤⚔️</span> <span id="previewTitle">Human Warrior</span>
+      </h3>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px;">
+        <div>
+          <h4 style="color: var(--gold); margin-bottom: 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Playstyle</h4>
+          <p id="previewPlaystyle" style="font-size: 14px; line-height: 1.8; color: var(--text-dim);">
+            A well-rounded frontline combatant. Excels at consistent damage output with good survivability. Best for players who want straightforward melee combat without complex mechanics.
+          </p>
+        </div>
+        <div>
+          <h4 style="color: var(--gold); margin-bottom: 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Party Role</h4>
+          <p id="previewParty" style="font-size: 14px; line-height: 1.8; color: var(--text-dim);">
+            Serves as a reliable DPS (damage dealer) who can hold their own in combat. Can off-tank in emergencies. Benefits party with consistent pressure on enemies.
+          </p>
+        </div>
+      </div>
+      <div style="margin-top: 20px; padding: 16px; background: var(--bg-secondary); border-radius: 8px;">
+        <h4 style="color: var(--accent); margin-bottom: 8px; font-size: 13px;">Starting Stats Preview:</h4>
+        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; font-size: 12px;">
+          <div><strong style="color: var(--hp);">HP:</strong> <span id="previewHP">100</span></div>
+          <div><strong style="color: var(--mana);">Mana:</strong> <span id="previewMana">50</span></div>
+          <div><strong style="color: var(--accent);">ATK:</strong> <span id="previewAtk">10</span></div>
+          <div><strong style="color: var(--accent);">DEF:</strong> <span id="previewDef">5</span></div>
+          <div><strong style="color: var(--accent);">MAG:</strong> <span id="previewMag">8</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align: center;">
+      <button class="login-btn" style="display: inline-block; width: auto; padding: 16px 64px;" onclick="finalizeCharacter()">CREATE CHARACTER</button>
+      <button class="login-btn" style="display: inline-block; width: auto; padding: 16px 64px; background: var(--bg-secondary); margin-left: 12px;" onclick="backToLogin()">BACK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Death/Church Screen -->
+<div class="death-overlay" id="deathOverlay">
+  <div class="death-panel">
+    <div class="death-title">☠️ DEFEATED ☠️</div>
+    <p style="color: var(--text-dim); margin-bottom: 24px;">Your soul lingers at the Church of Eternity...</p>
+    <div class="revive-timer" id="reviveTimer">30</div>
+    <p style="color: var(--text-dim); font-size: 13px;">Seconds until revival</p>
+    
+    <div class="prayer-section">
+      <div class="panel-header">🙏 Prayer System</div>
+      <p style="font-size: 13px; color: var(--text-dim); margin-bottom: 16px;">
+        <span id="prayerCount">0</span> friends are praying for your revival<br>
+        Each prayer reduces wait time by 3 seconds
+      </p>
+      <div id="prayerList" style="font-size: 12px; color: var(--gold);"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Game Screen -->
+<div id="gameScreen">
+  <div class="game-container">
+    
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <div class="game-logo">ETHERFALL</div>
+        <button onclick="showChangelog()" style="padding: 6px 12px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 6px; color: var(--text-dim); font-size: 11px; font-family: var(--font-tech); cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='var(--accent)'; this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'; this.style.color='var(--text-dim)'">
+          📋 v3.1.0
+        </button>
+      </div>
+      <div class="topbar-stats">
+        <div class="stat-pill">
+          <span class="stat-icon">⚔️</span>
+          <span>LVL <span id="topLevel">1</span></span>
+        </div>
+        <div class="stat-pill" style="color: var(--gold);">
+          <span class="stat-icon">🪙</span>
+          <span id="topGold">0</span>
+        </div>
+        <div class="stat-pill" style="color: var(--oracle);">
+          <span class="stat-icon">💎</span>
+          <span id="topOracle">0</span>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- Left Panel - Character -->
+    <div class="left-panel">
+      <div class="char-portrait">
+        <span id="charPortraitIcon">🧙</span>
+        <div class="char-level" id="charLevel">1</div>
+      </div>
+      <div class="char-name" id="charName">Hero</div>
+      <div class="char-class" id="charClass">Mage • Human</div>
+      
+      <div class="stat-bar-group">
+        <div class="stat-bar-label">
+          <span style="color: var(--hp);">HP</span>
+          <span id="hpText">100 / 100</span>
+        </div>
+        <div class="stat-bar">
+          <div class="stat-bar-fill hp" id="hpBar" style="width: 100%;">100%</div>
+        </div>
+      </div>
+
+      <div class="stat-bar-group">
+        <div class="stat-bar-label">
+          <span style="color: var(--mana);">MANA</span>
+          <span id="manaText">50 / 50</span>
+        </div>
+        <div class="stat-bar">
+          <div class="stat-bar-fill mana" id="manaBar" style="width: 100%;">100%</div>
+        </div>
+      </div>
+
+      <div class="stat-bar-group">
+        <div class="stat-bar-label">
+          <span style="color: var(--exp);">EXP</span>
+          <span id="expText">0 / 100</span>
+        </div>
+        <div class="stat-bar">
+          <div class="stat-bar-fill exp" id="expBar" style="width: 0%;">0%</div>
+        </div>
+      </div>
+
+      <div class="char-stats-detailed">
+        <div class="stat-row"><span>Attack</span> <strong id="statAtk">10</strong></div>
+        <div class="stat-row"><span>Defense</span> <strong id="statDef">5</strong></div>
+        <div class="stat-row"><span>Magic</span> <strong id="statMag">8</strong></div>
+        <div class="stat-row"><span>Speed</span> <strong id="statSpd">12</strong></div>
+        <div class="stat-row"><span>Critical %</span> <strong id="statCrit">15</strong></div>
+      </div>
+    </div>
+
+    <!-- Center Content -->
+    <div class="main-content">
+      
+      <!-- Adventure Page -->
+      <div class="content-page active" id="page-adventure">
+        <div class="page-title">Adventure</div>
+        <div class="page-subtitle">Venture into the unknown and vanquish your foes</div>
+        
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+          <div style="background: var(--bg-panel); border: 2px solid var(--border); border-radius: 12px; padding: 24px;">
+            <div class="enemy-display">
+              <div class="enemy-icon" id="enemyIcon">🐺</div>
+              <div style="font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 8px;" id="enemyName">Shadow Wolf</div>
+              <div style="font-size: 13px; color: var(--text-dim); margin-bottom: 16px;" id="enemyLevel">Level 2</div>
+              <div style="height: 20px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 8px;">
+                <div id="enemyHpBar" style="height: 100%; background: linear-gradient(90deg, var(--hp), #ff6b81); width: 100%; transition: width 0.3s;"></div>
+              </div>
+              <div id="enemyHpText" style="font-size: 12px; color: var(--text-dim);">120 / 120 HP</div>
+            </div>
+
+            <div class="combat-log" id="combatLog">
+              <div style="color: var(--gold);">⚔️ Combat initialized. Strike first or defend wisely!</div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <button class="action-btn primary" onclick="attackEnemy()">⚔️ ATTACK</button>
+              <button class="action-btn" onclick="defendTurn()">🛡️ DEFEND</button>
+              <button class="action-btn" onclick="useAbility()">✨ ABILITY</button>
+              <button class="action-btn" onclick="flee()">🏃 FLEE</button>
+            </div>
+          </div>
+
+          <div style="background: var(--bg-panel); border: 2px solid var(--border); border-radius: 12px; padding: 24px;">
+            <div class="panel-header">Party Members</div>
+            <div id="partyList">
+              <div style="text-align: center; color: var(--text-dim); padding: 20px; font-size: 13px;">
+                You are adventuring solo.
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 16px;">
+              <input type="text" id="partyInviteInput" placeholder="Player name..." style="flex: 1; padding: 10px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: var(--font-body); font-size: 13px;">
+              <button class="btn" onclick="inviteToParty()">Invite</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inventory Page -->
+      <div class="content-page" id="page-inventory">
+        <div class="page-title">Inventory</div>
+        <div class="page-subtitle">Manage your items, equipment, and consumables</div>
+        
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+          <div>
+            <div style="background: var(--bg-panel); border: 2px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 24px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <div class="panel-header">Equipment</div>
+                <div style="font-size: 12px; color: var(--text-dim);">Currently Equipped</div>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
+                <div class="inventory-item" style="cursor: pointer;" id="weaponSlot">
+                  <div class="item-icon">⚔️</div>
+                  <div class="item-name" id="equippedWeapon" style="font-size: 11px;">None</div>
+                </div>
+                <div class="inventory-item" style="cursor: pointer;" id="armorSlot">
+                  <div class="item-icon">🛡️</div>
+                  <div class="item-name" id="equippedArmor" style="font-size: 11px;">None</div>
+                </div>
+                <div class="inventory-item" style="cursor: pointer;" id="helmSlot">
+                  <div class="item-icon">👑</div>
+                  <div class="item-name" id="equippedHelm" style="font-size: 11px;">None</div>
+                </div>
+                <div class="inventory-item" style="cursor: pointer;" id="bootsSlot">
+                  <div class="item-icon">🥾</div>
+                  <div class="item-name" id="equippedBoots" style="font-size: 11px;">None</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="background: var(--bg-panel); border: 2px solid var(--border); border-radius: 12px; padding: 24px;">
+              <div class="panel-header">All Items</div>
+              <div class="town-tabs" style="margin-bottom: 16px;">
+                <button class="town-tab active" style="padding: 8px 16px;" onclick="filterInventory('all')">All</button>
+                <button class="town-tab" style="padding: 8px 16px;" onclick="filterInventory('weapons')">Weapons</button>
+                <button class="town-tab" style="padding: 8px 16px;" onclick="filterInventory('armor')">Armor</button>
+                <button class="town-tab" style="padding: 8px 16px;" onclick="filterInventory('consumables')">Consumables</button>
+                <button class="town-tab" style="padding: 8px 16px;" onclick="filterInventory('materials')">Materials</button>
+              </div>
+              <div class="inventory-grid" id="mainInventoryGrid">
+                <div style="grid-column: 1 / -1; text-align: center; color: var(--text-dim); padding: 40px;">Empty inventory</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div style="background: var(--bg-panel); border: 2px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 24px;">
+              <div class="panel-header">Quick Use</div>
+              <button class="action-btn" onclick="usePotion('health')" style="width: 100%; margin-bottom: 8px;">
+                ❤️ Health Potion (<span id="healthPotCount">0</span>)
+              </button>
+              <button class="action-btn" onclick="usePotion('mana')" style="width: 100%;">
+                🧪 Mana Potion (<span id="manaPotCount">0</span>)
+              </button>
+            </div>
+
+            <div style="background: var(--bg-panel); border: 2px solid var(--border); border-radius: 12px; padding: 24px;">
+              <div class="panel-header">Inventory Stats</div>
+              <div style="margin-top: 16px; font-size: 13px; line-height: 2;">
+                <div class="stat-row"><span>Total Items</span> <strong id="invTotalItems">0</strong></div>
+                <div class="stat-row"><span>Total Value</span> <strong id="invTotalValue" style="color: var(--gold);">0g</strong></div>
+                <div class="stat-row"><span>Weight</span> <strong id="invWeight">0 / 500</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mining Page -->
+      <div class="content-page" id="page-gathering">
+        <div class="page-title">Mining & Gathering</div>
+        <div class="page-subtitle">Extract precious ores and resources from the earth</div>
+        
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+          <div style="background: var(--bg-panel); border: 2px solid var(--border); border-radius: 12px; padding: 32px; text-align: center;">
+            <div style="font-size: 120px; margin-bottom: 24px;">⛏️</div>
+            <h2 style="font-family: var(--font-display); font-size: 28px; margin-bottom: 12px;">Crystalline Mines</h2>
+            <p style="color: var(--text-dim); margin-bottom: 32px;">Rich veins of ore await the brave miner.</p>
+            <button class="btn" id="mineBtn" onclick="gatherResource()" style="padding: 20px 48px; font-size: 20px; font-family: var(--font-display); letter-spacing: 2px;">⛏️ MINE</button>
+            <div id="mineCooldown" style="display: none; margin-top: 16px; color: var(--accent); font-size: 14px;">Ready in <span id="cooldownTimer">10</span>s...</div>
+            <div id="gatherResult" style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-top: 24px; font-size: 14px; min-height: 60px;">
+              Click to begin gathering resources...
+            </div>
+          </div>
+
+          <div style="background: var(--bg-panel); border: 2px solid var(--border); border-radius: 12px; padding: 24px;">
+            <div class="panel-header">Resource Inventory</div>
+            <div class="inventory-grid" id="resourceInventory" style="grid-template-columns: repeat(2, 1fr);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Town Page -->
+      <div class="content-page" id="page-town">
+        <div class="page-title">Emberhold Town</div>
+        <div class="page-subtitle">Trade, craft, and prepare for your next journey</div>
+        
+        <div class="town-tabs">
+          <button class="town-tab active" onclick="showTownTab('shop')">🏪 Shop</button>
+          <button class="town-tab" onclick="showTownTab('market')">💰 Player Market</button>
+          <button class="town-tab" onclick="showTownTab('vault')">🏦 Vault</button>
+          <button class="town-tab" onclick="showTownTab('craft')">⚒️ Crafting</button>
+          <button class="town-tab" onclick="showTownTab('refine')">✨ Refining</button>
+        </div>
+
+        <div class="town-section active" id="town-shop">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <p style="color: var(--text-dim);">Shop refreshes every 15 minutes</p>
+            <div style="font-size: 13px; color: var(--gold);">Next refresh: <span id="shopTimer">14:59</span></div>
+          </div>
+          <div class="market-listings" id="shopListings"></div>
+        </div>
+
+        <div class="town-section" id="town-market">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <div>
+              <button class="btn" onclick="showCreateMarketListing()" style="margin-right: 12px;">+ Create Listing</button>
+              <button class="btn" onclick="showMyListings()" style="background: var(--bg-panel); border: 2px solid var(--border);">My Listings</button>
+              <button class="btn" onclick="showMarketHistory()" style="background: var(--bg-panel); border: 2px solid var(--border); margin-left: 8px;">Transaction History</button>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center;">
+              <input type="text" id="marketSearchInput" placeholder="Search items..." style="padding: 10px 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 13px; width: 200px;" oninput="refreshMarketUI()">
+              <select id="marketSortSelect" onchange="refreshMarketUI()" style="padding: 10px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 13px;">
+                <option value="newest">Newest First</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="popular">Most Popular</option>
+              </select>
+            </div>
+          </div>
+          <div id="playerMarketListings">
+            <div style="text-align: center; padding: 60px; color: var(--text-dim);">
+              <div style="font-size: 48px; margin-bottom: 16px;">📦</div>
+              <div style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Loading Market...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="town-section" id="town-vault">
+          <p style="color: var(--text-dim); margin-bottom: 24px;">Store your valuables safely. Items stored here are protected from loss.</p>
+          <div class="inventory-grid" id="vaultGrid"></div>
+        </div>
+
+        <div class="town-section" id="town-craft">
+          <p style="color: var(--text-dim); margin-bottom: 24px;">Forge powerful equipment and brew potions. Gain skill levels to unlock advanced recipes!</p>
+          <div id="craftRecipes"></div>
+        </div>
+
+        <div class="town-section" id="town-refine">
+          <p style="color: var(--text-dim); margin-bottom: 24px;">Refine your equipment to increase its rarity and power.</p>
+          <div style="text-align: center; padding: 40px; color: var(--text-dim);">Select an item from your inventory to refine it.</div>
+        </div>
+      </div>
+
+      <!-- Friends Page -->
+      <div class="content-page" id="page-friends">
+        <div class="page-title">Friends List</div>
+        <div class="page-subtitle">Connect with fellow adventurers</div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+          <div style="background: var(--bg-panel); border: 2px solid var(--border); border-radius: 12px; padding: 24px;">
+            <div class="panel-header">Friends (<span id="friendsCount">0</span>)</div>
+            <div style="display: flex; gap: 8px; margin-bottom: 20px;">
+              <input type="text" id="friendAddInput" placeholder="Player name..." style="flex: 1; padding: 10px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: var(--font-body); font-size: 13px;">
+              <button class="btn" onclick="addFriend()">Add Friend</button>
+            </div>
+            <div id="friendsList"></div>
+          </div>
+
+          <div style="background: var(--bg-panel); border: 2px solid var(--border); border-radius: 12px; padding: 24px;">
+            <div class="panel-header">Online Players</div>
+            <div id="onlinePlayersList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boss Page -->
+      <div class="content-page" id="page-boss">
+        <div class="page-title">Raid Boss</div>
+        <div class="page-subtitle">Face legendary foes alongside fellow warriors</div>
+        
+        <div style="text-align: center;">
+          <div style="font-size: 200px; margin: 32px 0; filter: drop-shadow(0 16px 48px rgba(255, 71, 87, 0.6));" id="bossIcon">🐉</div>
+          <div style="font-family: var(--font-display); font-size: 48px; font-weight: 900; letter-spacing: 2px; color: var(--hp); margin-bottom: 8px; text-shadow: 0 0 30px rgba(255, 71, 87, 0.8);" id="bossName">ANCIENT DREAD WYRM</div>
+          <div style="color: var(--text-dim); font-size: 16px; margin-bottom: 32px;" id="bossSubtitle">World Boss • Level 50</div>
+          
+          <div style="max-width: 800px; margin: 0 auto 32px;">
+            <div style="height: 40px; background: var(--bg-panel); border: 3px solid var(--hp); border-radius: 20px; overflow: hidden; box-shadow: 0 0 30px rgba(255, 71, 87, 0.4);">
+              <div id="bossHpBar" style="height: 100%; background: linear-gradient(90deg, var(--hp), #ff6b81); width: 100%; transition: width 0.5s; display: flex; align-items: center; justify-content: center; font-family: var(--font-tech); font-size: 16px; font-weight: 900;">
+                100,000 / 100,000
+              </div>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 600px; margin: 0 auto 32px;">
+            <button class="action-btn primary" onclick="attackBoss()">⚔️ STRIKE</button>
+            <button class="action-btn" onclick="useBossAbility()">✨ ULTIMATE</button>
+          </div>
+
+          <div style="max-width: 800px; margin: 0 auto; background: var(--bg-panel); border: 2px solid var(--border); border-radius: 12px; padding: 24px;">
+            <div class="panel-header">Active Raiders (<span id="raiderCount">0</span>)</div>
+            <div id="raidParticipants" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 16px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Page -->
+      <div class="content-page" id="page-admin" style="display: none;">
+        <div class="page-title" style="color: var(--oracle);">Admin Control Panel</div>
+        <div class="page-subtitle">Omnipotent oversight of the realm</div>
+        
+        <div style="background: var(--bg-panel); border: 2px solid var(--oracle); border-radius: 12px; padding: 24px; margin-bottom: 24px;">
+          <div style="font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--oracle); margin-bottom: 16px;">📢 Broadcast Message</div>
+          <input type="text" id="broadcastInput" placeholder="Enter global announcement..." style="width: 100%; padding: 12px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: var(--font-body); font-size: 14px; margin-bottom: 12px;">
+          <button class="btn" style="background: linear-gradient(135deg, var(--oracle), #ff1a8c);" onclick="sendBroadcast()">Send Broadcast</button>
+        </div>
+
+        <div style="background: var(--bg-panel); border: 2px solid var(--oracle); border-radius: 12px; padding: 24px;">
+          <div style="font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--oracle); margin-bottom: 16px;">⚙️ Drop Rate Modifiers</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+            <div>
+              <label style="display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px;">Mob Drop Rate</label>
+              <input type="number" id="dropRateInput" value="1.0" step="0.1" style="width: 100%; padding: 12px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 6px; color: var(--text);">
+            </div>
+            <div>
+              <label style="display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px;">Mining Yield</label>
+              <input type="number" id="miningYieldInput" value="1.0" step="0.1" style="width: 100%; padding: 12px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 6px; color: var(--text);">
+            </div>
+            <div>
+              <label style="display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px;">Oracle Ore Drop %</label>
+              <input type="number" id="oracleDropInput" value="0.1" step="0.1" style="width: 100%; padding: 12px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 6px; color: var(--text);">
+            </div>
+          </div>
+          <button class="btn" style="background: linear-gradient(135deg, var(--oracle), #ff1a8c);" onclick="updateDropRates()">Apply Changes</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Panel - Navigation -->
+    <div class="right-panel">
+      <button class="nav-btn active" onclick="navigateTo('adventure')">
+        <span class="nav-icon">⚔️</span> Adventure
+      </button>
+      <button class="nav-btn" onclick="navigateTo('inventory')">
+        <span class="nav-icon">🎒</span> Inventory
+      </button>
+      <button class="nav-btn" onclick="navigateTo('gathering')">
+        <span class="nav-icon">⛏️</span> Mining
+      </button>
+      <button class="nav-btn" onclick="navigateTo('town')">
+        <span class="nav-icon">🏘️</span> Town
+      </button>
+      <button class="nav-btn" onclick="navigateTo('boss')">
+        <span class="nav-icon">🐉</span> Boss Raid
+      </button>
+      <button class="nav-btn" onclick="navigateTo('friends')">
+        <span class="nav-icon">👥</span> Friends
+      </button>
+      <button class="nav-btn" id="adminNavBtn" style="display: none;" onclick="navigateTo('admin')">
+        <span class="nav-icon">👑</span> Admin Panel
+      </button>
+    </div>
+
+    <!-- Chat Panel -->
+    <div class="chat-panel">
+      <div class="chat-tabs" id="chatTabsContainer">
+        <button class="chat-tab active" data-channel="global" onclick="switchChatTab('global', this)">Global</button>
+        <button class="chat-tab" data-channel="party" onclick="switchChatTab('party', this)">Party</button>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-msg chat-msg-system">🌟 Welcome to Etherfall Online! Type to chat with other players.</div>
+        <div class="chat-msg chat-msg-system">💬 Type /tell &lt;name&gt; to whisper. Press TAB after /tell to cycle through online players.</div>
+      </div>
+      <div class="chat-input-box">
+        <input type="text" class="chat-input" id="chatInput" placeholder="Type your message... (/tell <name> for whispers)" onkeydown="handleChatKeypress(event)" onkeypress="if(event.key==='Enter')sendChat()">
+        <button class="chat-send-btn" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/game.js"></script>
+</body>
+</html>
